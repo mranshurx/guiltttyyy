@@ -18,8 +18,22 @@ export interface GeneratedApkFile {
   binaryContent?: Uint8Array;
 }
 
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
 export function generateApkProjectFiles(config: ApkConfig): GeneratedApkFile[] {
   const pkgPath = config.applicationId.replace(/\./g, '/');
+  const safeAppNameXml = escapeXml(config.appName || 'Termux Glory');
+  const safeArtifactName =
+    (config.appName || 'termux-glory')
+      .replace(/[^a-zA-Z0-9._-]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'termux-glory';
 
   const initEnvScript = `#!/data/data/${config.applicationId}/files/usr/bin/bash
 set -e
@@ -185,7 +199,7 @@ class MainActivity : AppCompatActivity() {
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="${config.appName}"
+            android:text="${safeAppNameXml}"
             android:textColor="#F1F5F9"
             android:textSize="16sp"
             android:textStyle="bold" />
@@ -248,7 +262,7 @@ class MainActivity : AppCompatActivity() {
 
     <application
         android:allowBackup="false"
-        android:label="${config.appName}"
+        android:label="${safeAppNameXml}"
         android:supportsRtl="true"
         android:theme="@style/Theme.AppCompat.NoActionBar"
         android:extractNativeLibs="true">
@@ -357,9 +371,11 @@ zipStorePath=wrapper/dists
   const githubAction = `name: Build Android APK
 
 on:
-  workflow_dispatch:
   push:
-    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -383,13 +399,14 @@ jobs:
           gradle-version: '8.7'
 
       - name: Build Debug APK
-        run: gradle assembleDebug --stacktrace
+        run: gradle assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${config.appName.replace(/\s+/g, '-')}-debug-apk
+          name: ${safeArtifactName}-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
 `;
 
   const readmeMd = `# ${config.appName} — Hardcoded Termux APK Source

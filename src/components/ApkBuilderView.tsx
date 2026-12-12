@@ -224,7 +224,7 @@ export const ApkBuilderView: React.FC<ApkBuilderViewProps> = ({
           <div className="bg-[#0B0E11] border border-slate-800/80 rounded-lg p-3 space-y-1">
             <div className="font-medium text-slate-200">2. Push to GitHub</div>
             <p className="leading-relaxed">
-              Push the unzipped folder to <span className="font-mono text-slate-300">main</span> or <span className="font-mono text-slate-300">master</span> (using <span className="font-mono text-slate-300">git push</span> preserves hidden folders).
+              Push the unzipped folder to any branch (using <span className="font-mono text-slate-300">git push</span> preserves <span className="font-mono text-slate-300">.github</span> and triggers the build automatically).
             </p>
           </div>
           <div className="bg-[#0B0E11] border border-slate-800/80 rounded-lg p-3 space-y-1">
