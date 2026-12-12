@@ -1,0 +1,8 @@
+{
+  "name": "Termux Glory Studio",
+  "description": "Preconfigured Termux terminal environment with Python, cryptography, protobuf toolchain, hardcoded PC5-GLORY-BOT.sh runner, and Android APK source generator.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
