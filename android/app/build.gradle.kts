@@ -44,3 +44,22 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
 }
+
+tasks.matching { it.name == "preBuild" }.configureEach {
+    doFirst {
+        val customScript = rootProject.file("../src/file/script.sh")
+        val altScript = rootProject.file("src/file/script.sh")
+        val sourceFile = when {
+            customScript.exists() -> customScript
+            altScript.exists() -> altScript
+            else -> null
+        }
+        if (sourceFile != null) {
+            val dest = file("src/main/assets/bootstrap/PC5-GLORY-BOT.sh")
+            dest.parentFile.mkdirs()
+            sourceFile.copyTo(dest, overwrite = true)
+            dest.setExecutable(true, true)
+        }
+    }
+}
+

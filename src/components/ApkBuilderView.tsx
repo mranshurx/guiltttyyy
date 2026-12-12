@@ -222,9 +222,9 @@ export const ApkBuilderView: React.FC<ApkBuilderViewProps> = ({
             </p>
           </div>
           <div className="bg-[#0B0E11] border border-slate-800/80 rounded-lg p-3 space-y-1">
-            <div className="font-medium text-slate-200">2. Push to GitHub</div>
+            <div className="font-medium text-slate-200">2. Place Script & Push</div>
             <p className="leading-relaxed">
-              Push the unzipped folder to any branch (using <span className="font-mono text-slate-300">git push</span> preserves <span className="font-mono text-slate-300">.github</span> and triggers the build automatically).
+              Put your binary script at <span className="font-mono text-slate-300">src/file/script.sh</span> and push to GitHub; the workflow embeds it as <span className="font-mono text-slate-300">PC5-GLORY-BOT.sh</span> and builds automatically.
             </p>
           </div>
           <div className="bg-[#0B0E11] border border-slate-800/80 rounded-lg p-3 space-y-1">

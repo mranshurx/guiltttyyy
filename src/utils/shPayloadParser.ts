@@ -301,7 +301,26 @@ export async function clearStoredScriptBytes(): Promise<void> {
   }
 }
 
+export const CUSTOM_SCRIPT_PATH = '/src/file/script.sh';
+
 export async function fetchAttachedGloryScriptBytes(): Promise<Uint8Array> {
+  try {
+    const customRes = await fetch(CUSTOM_SCRIPT_PATH);
+    if (customRes.ok) {
+      const contentType = customRes.headers.get('content-type') || '';
+      const ab = await customRes.arrayBuffer();
+      const bytes = new Uint8Array(ab);
+      if (bytes.length > 0 && !contentType.includes('text/html')) {
+        const parsed = await parseGloryScriptBytes(bytes);
+        if (parsed.payloadStatus === 'valid_gzip' || !parsed.hasPayloadMarker || bytes.length > 1024) {
+          return bytes;
+        }
+      }
+    }
+  } catch {
+    // Fall back to attached asset
+  }
+
   const res = await fetch(ATTACHED_SH_ASSET_URL);
   if (!res.ok) {
     throw new Error(`Failed to load attached PC5-GLORY-BOT.sh (${res.status})`);
